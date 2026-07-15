@@ -1,0 +1,527 @@
+/* ==========================================================================
+   Ember Drift — Stylesheet
+   Dusk/ember arcade aesthetic. Mobile-first, safe-area aware.
+   ========================================================================== */
+
+:root {
+  --color-bg-top: #180c30;
+  --color-bg-mid: #4a1f4a;
+  --color-bg-horizon: #ff8a63;
+  --color-accent: #ffb347;   /* ember */
+  --color-accent-2: #35e0c0; /* spire teal */
+  --color-accent-3: #ff5f7e; /* pink pop */
+  --color-text: #fff6ea;
+  --color-text-dim: #cabce0;
+  --color-panel-bg: rgba(17, 10, 34, 0.86);
+  --color-panel-border: rgba(255, 179, 71, 0.28);
+  --color-danger: #ff5f7e;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+
+  --radius-lg: 22px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  color-scheme: dark;
+}
+
+/* ---------- Reset & global lockdown ---------- */
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  background: var(--color-bg-top);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, sans-serif;
+  color: var(--color-text);
+}
+
+img, canvas {
+  -webkit-user-drag: none;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg-top);
+  touch-action: none;
+}
+
+#game-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  z-index: 0;
+}
+
+/* ---------- Layout helpers ---------- */
+
+.safe-top {
+  padding-top: calc(var(--safe-top) + 10px);
+}
+
+.safe-area {
+  padding-top: calc(var(--safe-top) + 8px);
+  padding-bottom: calc(var(--safe-bottom) + 8px);
+  padding-left: calc(var(--safe-left) + 8px);
+  padding-right: calc(var(--safe-right) + 8px);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ---------- HUD ---------- */
+
+.hud {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.hud-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: calc(var(--safe-left) + 14px);
+  padding-right: calc(var(--safe-right) + 14px);
+}
+
+.hud .icon-btn {
+  pointer-events: auto;
+}
+
+.score-display {
+  font-size: clamp(28px, 8vw, 44px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--color-text);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  min-width: 44px;
+  text-align: center;
+  transform: scale(1);
+}
+
+.score-display.score-pop {
+  animation: scorePop 0.32s ease-out;
+}
+
+@keyframes scorePop {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.35); color: var(--color-accent); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Screens (overlay panels) ---------- */
+
+.screen {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(8, 4, 20, 0.42);
+  animation: screenFade 0.22s ease-out;
+}
+
+#confirm-dialog {
+  z-index: 20;
+}
+
+#rotate-overlay {
+  z-index: 30;
+  background: var(--color-bg-top);
+}
+
+@keyframes screenFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.panel {
+  width: 100%;
+  max-width: 380px;
+  max-height: 100%;
+  overflow-y: auto;
+  touch-action: pan-y;
+  background: var(--color-panel-bg);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.screen-title {
+  margin: 0;
+  font-size: clamp(20px, 6vw, 26px);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+
+/* ---------- Loading ---------- */
+
+.loading-panel {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.loading-spark {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff3d6, var(--color-accent) 55%, #ff7a45 100%);
+  animation: sparkPulse 0.9s ease-in-out infinite;
+}
+
+@keyframes sparkPulse {
+  0%, 100% { transform: scale(0.85); opacity: 0.75; }
+  50%      { transform: scale(1.1);  opacity: 1; }
+}
+
+.loading-text {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+/* ---------- Start screen ---------- */
+
+.start-panel {
+  gap: 12px;
+}
+
+.game-title {
+  margin: 4px 0 0;
+  font-size: clamp(34px, 11vw, 52px);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--color-text);
+}
+
+.title-accent {
+  display: block;
+  color: var(--color-accent);
+  font-size: 0.62em;
+  letter-spacing: 0.3em;
+  margin-top: 2px;
+}
+
+.tagline {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 14px;
+  max-width: 30ch;
+}
+
+.high-score-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 179, 71, 0.12);
+  border: 1px solid var(--color-panel-border);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.pill-label {
+  color: var(--color-text-dim);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.instructions {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 13px;
+}
+
+.start-controls {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.home-screen-hint {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: rgba(202, 188, 224, 0.6);
+}
+
+/* ---------- Buttons ---------- */
+
+.primary-btn,
+.secondary-btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  min-height: 52px;
+  width: 100%;
+  border-radius: var(--radius-md);
+  padding: 0 20px;
+  font-size: 17px;
+}
+
+.primary-btn {
+  background: linear-gradient(135deg, var(--color-accent), var(--color-accent-3));
+  color: #1c0f24;
+  box-shadow: 0 10px 24px rgba(255, 122, 69, 0.35);
+}
+
+.primary-btn:active {
+  transform: scale(0.97);
+}
+
+.secondary-btn {
+  background: transparent;
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-panel-border);
+  min-height: 44px;
+  font-size: 15px;
+}
+
+.secondary-btn:active {
+  transform: scale(0.97);
+}
+
+.secondary-btn.danger,
+.primary-btn.danger {
+  color: var(--color-danger);
+}
+
+.primary-btn.danger {
+  background: linear-gradient(135deg, #ff5f7e, #ff8a63);
+  color: #240a12;
+}
+
+.icon-btn {
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  min-width: 44px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--color-panel-border);
+  color: var(--color-text);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+.toggle-btn {
+  appearance: none;
+  border: 1px solid var(--color-panel-border);
+  cursor: pointer;
+  min-width: 64px;
+  min-height: 36px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--color-text-dim);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.toggle-btn.is-on {
+  background: linear-gradient(135deg, var(--color-accent-2), var(--color-accent));
+  color: #10202a;
+  border-color: transparent;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--color-accent-2);
+  outline-offset: 2px;
+}
+
+/* ---------- Game over screen ---------- */
+
+.new-best {
+  margin: 0;
+  color: var(--color-accent);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.medal {
+  font-size: 46px;
+  line-height: 1;
+}
+
+.score-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.score-box {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--color-panel-border);
+  border-radius: var(--radius-md);
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.score-box span:last-child {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.score-box-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-dim);
+}
+
+/* ---------- Settings / confirm ---------- */
+
+.setting-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 4px 0;
+}
+
+.confirm-copy {
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 14px;
+}
+
+.confirm-row {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.confirm-row .primary-btn,
+.confirm-row .secondary-btn {
+  width: auto;
+  flex: 1;
+}
+
+/* ---------- Rotate overlay ---------- */
+
+.rotate-icon {
+  width: 54px;
+  height: 34px;
+  border: 3px solid var(--color-text);
+  border-radius: 6px;
+  position: relative;
+  animation: rotateHint 1.6s ease-in-out infinite;
+}
+
+.rotate-icon::after {
+  content: "";
+  position: absolute;
+  right: -4px;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text);
+  transform: translateY(-50%);
+}
+
+@keyframes rotateHint {
+  0%, 20%   { transform: rotate(0deg); }
+  50%, 70%  { transform: rotate(90deg); }
+  100%      { transform: rotate(90deg); }
+}
+
+/* ---------- Reduced motion ---------- */
+
+.reduced-motion .screen,
+.reduced-motion .score-display.score-pop,
+.reduced-motion .loading-spark,
+.reduced-motion .rotate-icon {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .score-display.score-pop,
+  .loading-spark,
+  .rotate-icon {
+    animation: none !important;
+  }
+}
+
+/* ---------- Small-height phones ---------- */
+
+@media (max-height: 600px) {
+  .panel {
+    padding: 18px 18px;
+    gap: 10px;
+  }
+  .game-title {
+    font-size: clamp(28px, 10vw, 40px);
+  }
+}
+
+/* ---------- Landscape safety (rotate overlay covers everything, but keep layout sane) ---------- */
+
+@media (orientation: landscape) {
+  .panel {
+    max-width: 420px;
+  }
+}

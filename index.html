@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<title>Ember Drift</title>
+<meta name="description" content="Ember Drift — an original tap-to-fly arcade game for phones." />
+
+<!-- Theme / mobile web-app metadata -->
+<meta name="theme-color" content="#180c30" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Ember Drift" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="color-scheme" content="dark" />
+
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- Gameplay canvas: all game rendering happens here -->
+  <canvas id="game-canvas" aria-label="Ember Drift gameplay area, tap to flap" role="img"></canvas>
+
+  <!-- Heads-up display shown only while playing / paused -->
+  <div id="hud" class="hud hidden" aria-hidden="true">
+    <div class="hud-row safe-top">
+      <button id="pause-btn" class="icon-btn" aria-label="Pause game">
+        <span aria-hidden="true">❙❙</span>
+      </button>
+      <div id="score-display" class="score-display" aria-live="off">0</div>
+      <button id="sound-btn-hud" class="icon-btn" aria-label="Toggle sound">
+        <span aria-hidden="true">🔊</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading screen -->
+  <div id="loading-screen" class="screen" aria-hidden="false">
+    <div class="panel loading-panel">
+      <div class="loading-spark" aria-hidden="true"></div>
+      <p class="loading-text">Waking the ember…</p>
+    </div>
+  </div>
+
+  <!-- Start screen -->
+  <div id="start-screen" class="screen hidden" aria-hidden="true">
+    <div class="panel safe-area start-panel">
+      <h1 class="game-title">EMBER<span class="title-accent">DRIFT</span></h1>
+      <p class="tagline">Tap to fly. Drift the spires. Don't fade out.</p>
+
+      <div class="high-score-pill">
+        <span class="pill-label">Best</span>
+        <span id="start-high-score">0</span>
+      </div>
+
+      <button id="play-btn" class="primary-btn" aria-label="Tap to play">Tap to Play</button>
+      <p class="instructions">Tap anywhere on screen to flap and stay aloft</p>
+
+      <div class="start-controls" role="group" aria-label="Quick settings">
+        <button id="sound-btn-start" class="icon-btn" aria-label="Toggle sound">
+          <span aria-hidden="true">🔊</span>
+        </button>
+        <button id="settings-btn" class="icon-btn" aria-label="Open settings">
+          <span aria-hidden="true">⚙</span>
+        </button>
+        <button id="fullscreen-btn" class="icon-btn hidden" aria-label="Toggle fullscreen">
+          <span aria-hidden="true">⛶</span>
+        </button>
+      </div>
+
+      <p class="home-screen-hint">Add to Home Screen for the best experience</p>
+    </div>
+  </div>
+
+  <!-- Pause screen -->
+  <div id="pause-screen" class="screen hidden" aria-hidden="true">
+    <div class="panel">
+      <h2 class="screen-title">Paused</h2>
+      <button id="resume-btn" class="primary-btn" aria-label="Resume game">Resume</button>
+      <button id="pause-home-btn" class="secondary-btn" aria-label="Return to home screen">Home</button>
+    </div>
+  </div>
+
+  <!-- Game over screen -->
+  <div id="gameover-screen" class="screen hidden" aria-hidden="true">
+    <div class="panel safe-area">
+      <p id="new-best-msg" class="new-best hidden">New Best!</p>
+      <div id="medal-display" class="medal" aria-hidden="true">🌱</div>
+      <h2 class="screen-title">Game Over</h2>
+      <div class="score-row">
+        <div class="score-box">
+          <span class="score-box-label">Score</span>
+          <span id="final-score">0</span>
+        </div>
+        <div class="score-box">
+          <span class="score-box-label">Best</span>
+          <span id="best-score">0</span>
+        </div>
+      </div>
+      <button id="retry-btn" class="primary-btn" aria-label="Tap to play again">Tap to Play Again</button>
+      <button id="home-btn" class="secondary-btn" aria-label="Return to home screen">Home</button>
+    </div>
+  </div>
+
+  <!-- Settings panel -->
+  <div id="settings-panel" class="screen hidden" role="dialog" aria-modal="true" aria-label="Settings" aria-hidden="true">
+    <div class="panel">
+      <h2 class="screen-title">Settings</h2>
+
+      <div class="setting-row">
+        <span>Sound</span>
+        <button id="setting-sound" class="toggle-btn" aria-pressed="true" aria-label="Toggle sound">On</button>
+      </div>
+      <div class="setting-row">
+        <span>Vibration</span>
+        <button id="setting-vibration" class="toggle-btn" aria-pressed="true" aria-label="Toggle vibration">On</button>
+      </div>
+      <div class="setting-row">
+        <span>Reduced Motion</span>
+        <button id="setting-motion" class="toggle-btn" aria-pressed="false" aria-label="Toggle reduced motion">Off</button>
+      </div>
+
+      <button id="reset-highscore-btn" class="secondary-btn danger" aria-label="Reset high score">Reset High Score</button>
+      <button id="close-settings-btn" class="primary-btn" aria-label="Close settings">Close</button>
+    </div>
+  </div>
+
+  <!-- Confirm dialog (reset high score) -->
+  <div id="confirm-dialog" class="screen hidden" role="alertdialog" aria-modal="true" aria-label="Confirm reset" aria-hidden="true">
+    <div class="panel">
+      <h2 class="screen-title">Reset high score?</h2>
+      <p class="confirm-copy">This cannot be undone.</p>
+      <div class="confirm-row">
+        <button id="confirm-cancel-btn" class="secondary-btn" aria-label="Cancel reset">Cancel</button>
+        <button id="confirm-yes-btn" class="primary-btn danger" aria-label="Confirm reset high score">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rotate device overlay -->
+  <div id="rotate-overlay" class="screen hidden" aria-hidden="true">
+    <div class="panel">
+      <div class="rotate-icon" aria-hidden="true"></div>
+      <h2 class="screen-title">Please Rotate Your Device</h2>
+      <p class="confirm-copy">Ember Drift is best played in portrait mode</p>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
